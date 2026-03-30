@@ -1,70 +1,212 @@
-# Getting Started with Create React App
+# RAG Financial Assistant — UI
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+React frontend for the RAG Financial Assistant. This application provides the chat and document management experience for querying SEC filings, annual reports, and uploaded PDFs through a backend retrieval-augmented generation pipeline.
+
+GitHub repository: [EltonGino/rag-financial-assistant-ui](https://github.com/EltonGino/rag-financial-assistant-ui)
+
+## Overview
+
+The UI is designed for a financial-document assistant backend that indexes reports, retrieves relevant passages, and returns grounded answers with citations. From the frontend, users can:
+
+- browse indexed documents
+- ingest documents from an available library
+- upload their own PDF reports
+- filter queries by company and year
+- ask questions in quick-answer or deep-analysis mode
+- read markdown answers with page-level citations
+
+## Features
+
+- Chat interface with inline source citations
+- Document library with on-demand indexing
+- Real-time progress feedback during streamed document ingestion
+- Quick answer and deep analysis modes
+- Dark and light mode
+- Drag-and-drop PDF upload
+- Filtering by company and year
+- Markdown answer rendering
+- Persistent UI theme preference via local storage
+
+## Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| Framework | React 19 |
+| Build tool | Vite |
+| Styling | Tailwind CSS v3 |
+| HTTP client | Axios |
+| Markdown rendering | `react-markdown` |
+| Entry point | Vite + React DOM |
+| Fonts | Inter via Google Fonts |
+
+## Prerequisites
+
+- Node.js 18 or newer
+- npm 9 or newer recommended
+- RAG Financial Assistant backend API running locally or remotely
+
+For local development, the UI expects the backend at `http://localhost:8000` when the frontend is opened from `localhost`.
+
+## Setup
+
+```bash
+# Install dependencies
+npm install
+
+# Start the development server
+npm start
+```
+
+The Vite dev server runs on [http://localhost:3000](http://localhost:3000).
+
+## Environment Variables
+
+Create an `.env` file in the project root to override the backend API URL:
+
+```bash
+VITE_API_BASE_URL=https://your-api.example.com
+```
+
+Supported variables:
+
+- `VITE_API_BASE_URL`: primary Vite environment variable
+- `REACT_APP_API_BASE_URL`: legacy fallback supported for older setups
+
+Resolution behavior:
+
+1. Use `VITE_API_BASE_URL` if present
+2. Otherwise use `REACT_APP_API_BASE_URL` if present
+3. Otherwise use `http://localhost:8000` when running on `localhost`
+4. Otherwise fall back to the current site origin
 
 ## Available Scripts
 
-In the project directory, you can run:
+```bash
+npm start
+npm run dev
+npm run build
+npm run preview
+npm test
+```
 
-### `npm start`
+- `npm start`: starts the Vite development server
+- `npm run dev`: same as `npm start`
+- `npm run build`: builds the production bundle into `dist/`
+- `npm run preview`: serves the production build locally
+- `npm test`: placeholder command for now; automated tests are not configured yet
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Project Structure
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```text
+.
+├── index.html
+├── public/
+│   ├── favicon.ico
+│   ├── logo192.png
+│   ├── logo512.png
+│   ├── manifest.json
+│   └── robots.txt
+├── src/
+│   ├── components/
+│   │   ├── ChatArea.jsx
+│   │   ├── DocumentItem.jsx
+│   │   ├── InputBar.jsx
+│   │   ├── Message.jsx
+│   │   └── Sidebar.jsx
+│   ├── lib/
+│   │   └── api.js
+│   ├── App.jsx
+│   ├── index.css
+│   └── main.jsx
+├── postcss.config.js
+├── tailwind.config.js
+└── vite.config.js
+```
 
-### `npm test`
+## Component Guide
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- `App.jsx`: root shell, shared app state, theme persistence, layout composition
+- `Sidebar.jsx`: indexed document list, upload UI, indexing progress, theme toggle, document filters
+- `DocumentItem.jsx`: selectable indexed-document row with delete action
+- `ChatArea.jsx`: scrollable conversation history and loading state
+- `Message.jsx`: question/answer rendering with markdown and citation chips
+- `InputBar.jsx`: prompt input, send action, and answer-mode toggle
+- `src/lib/api.js`: API base URL resolution, Axios client setup, request error helpers
 
-### `npm run build`
+## Usage
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### Index a document from the library
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+1. Open the left sidebar
+2. Expand the available document section
+3. Click `+ Add` for the document you want
+4. Wait for the progress bar to complete
+5. The document will appear in the indexed list
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### Upload your own PDF
 
-### `npm run eject`
+1. Enter a company name
+2. Enter a 4-digit year
+3. Drag a PDF into the upload zone, or click to browse
+4. Wait for the upload and indexing flow to finish
+5. Query it from the indexed list
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+### Query documents
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+1. Select a specific document to scope the query, or leave `All documents` selected
+2. Type a question in the input bar
+3. Choose between:
+   `Quick answer` for faster focused responses
+   `Deep analysis` for broader map-reduce style coverage
+4. Submit the prompt and review the answer with citations
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## Backend Contract
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+This frontend expects a backend with endpoints similar to:
 
-## Learn More
+- `GET /documents`
+- `GET /available-documents`
+- `POST /query`
+- `POST /ingest/upload`
+- `POST /ingest/url/stream`
+- `DELETE /documents`
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+Expected backend responsibilities:
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+- maintain the indexed document library
+- ingest uploaded PDFs
+- stream ingestion progress events
+- answer questions with source metadata
+- support optional filtering by company and year
 
-### Code Splitting
+## Build and Preview
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+```bash
+# Production build
+npm run build
 
-### Analyzing the Bundle Size
+# Preview the production build locally
+npm run preview
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+Build output is generated in `dist/`.
 
-### Making a Progressive Web App
+## Deployment Notes
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+- If frontend and backend live on different origins, enable CORS on the backend
+- If deploying behind HTTPS, point `VITE_API_BASE_URL` to the secure backend URL
+- Static assets are served from `public/`
+- Vite environment variables must be prefixed with `VITE_` to be exposed to the client
 
-### Advanced Configuration
+## Security Notes
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+- The frontend validates uploads as PDFs before sending them
+- Assistant markdown links are sanitized before rendering
+- API requests use a shared client with timeout handling
+- Theme preference is the only value persisted in local storage
 
-### Deployment
+## Current Limitations
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- No automated frontend test suite yet
+- This repository contains the UI only; retrieval, embeddings, reranking, and generation are handled by the backend
+- Multi-document selection is currently filter-based by company/year rather than a full multi-select workspace
